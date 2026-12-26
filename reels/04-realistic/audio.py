@@ -20,7 +20,11 @@ def pour(d):
     return x*np.minimum(1,t*9)*np.minimum(1,(d-t)*4)
 def piano(n,d=4):
     t=T(d);f=440*2**((n-69)/12);x=sum(np.sin(2*np.pi*f*k*np.sqrt(1+.0004*k*k)*t)*np.exp(-t*(1.1+.55*k))/k**1.5 for k in range(1,10));return (x+filt(nz(len(t)),100,900)*np.exp(-t*60)*.5)*np.minimum(1,t*350)*np.minimum(1,(d-t)*3)
-for s,v in((.30,.75),(.48,.4),(.62,.7),(.86,.65),(1.0,.3),(1.13,.7),(1.40,.6),(1.55,.35),(1.66,.6),(1.88,.35),(2.05,.2)):add(ice(v),s,v*.3,g.uniform(-.4,.4))
+import json
+last={}
+for s,j,x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hits.json'))):
+    if s>2.55 or any(abs(s-q)<.05 for q in last):continue
+    last[s]=1;v=min(1,.25+j*3.2);add(ice(v),s,v*.26,max(-.5,min(.5,x*1.8)))
 add(pour(3.45),2.62,.42)
 for k in range(4):add(ice(.3),3.2+k*.8+g.uniform(-.1,.1),.045,g.uniform(-.4,.4))
 for t0,ns in((0,(45,60,64)),(2.583,(41,57,60,64)),(4.4,(48,55,64,67)),(6.167,(43,59,62,67)),(7.4,(48,60,64,67,71))):

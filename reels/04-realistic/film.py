@@ -172,6 +172,12 @@ if SHOT=='A':
     for f in range(1,LEN+5):
         sc.frame_set(f);dg=bpy.context.evaluated_depsgraph_get();path.append([o.evaluated_get(dg).matrix_world.copy() for o in ICE])
     print('ICE END',[tuple(round(v,2) for v in m.translation) for m in path[-1]])
+    hits=[] # sudden velocity changes = knocks, for the sound design
+    for i in range(len(ICE)):
+        for f in range(2,len(path)):
+            v0=path[f-1][i].translation-path[f-2][i].translation;v1=path[f][i].translation-path[f-1][i].translation;j=(v1-v0-Vector((0,0,-20/576))).length
+            if j>.045 and path[f][i].translation.z<1.6:hits.append((round((f-.5)/24,3),round(j,3),round(path[f][i].translation.x,2)))
+    import json;json.dump(sorted(hits),open(f'{HERE}/hits.json','w'));print('HITS',len(hits))
     bpy.ops.rigidbody.world_remove()
     for i,o in enumerate(ICE):
         o.rotation_mode='QUATERNION';pq=None
