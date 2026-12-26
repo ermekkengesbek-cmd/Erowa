@@ -22,8 +22,8 @@ def piano(n,d=4):
     t=T(d);f=440*2**((n-69)/12);x=sum(np.sin(2*np.pi*f*k*np.sqrt(1+.0004*k*k)*t)*np.exp(-t*(1.1+.55*k))/k**1.5 for k in range(1,10));return (x+filt(nz(len(t)),100,900)*np.exp(-t*60)*.5)*np.minimum(1,t*350)*np.minimum(1,(d-t)*3)
 import json
 last={}
-for s,j,x in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hits.json'))):
-    if s>2.55 or any(abs(s-q)<.05 for q in last):continue
+for s,j,x in sorted(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'hits.json'))),key=lambda q:-q[1]): # strongest knock wins
+    if s>2.55 or any(abs(s-q)<.06 for q in last):continue
     last[s]=1;v=min(1,.25+j*3.2);add(ice(v),s,v*.26,max(-.5,min(.5,x*1.8)))
 add(pour(3.45),2.62,.42)
 for k in range(4):add(ice(.3),3.2+k*.8+g.uniform(-.1,.1),.045,g.uniform(-.4,.4))
