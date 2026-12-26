@@ -11,6 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
     "@fontsource/unbounded": "^6.0.0",
     "three": "^0.188.0"
   }
