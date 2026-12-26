@@ -1,0 +1,6 @@
+// transparent title cards for the ffmpeg overlay
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const f=(p,u)=>`@font-face{font-family:${u};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(__dirname,'../node_modules/@fontsource/',p)).toString('base64')})}`;
+const css=['cyrillic','latin'].map((s,i)=>f(`dela-gothic-one/files/dela-gothic-one-${s}-400-normal.woff2`,'D'+i)+f(`rubik/files/rubik-${s}-500-normal.woff2`,'R'+i)).join('');
+const T={hook:`<div style="font-size:92px;line-height:1.08">Ни одного кадра<br>с камеры</div>`,name:`<div style="font-size:138px;line-height:1">Айс-латте</div>`,sub:`<div style="margin-top:172px;font:50px R0,R1">кофейня «Сосед»</div>`,note:`<div style="margin-top:1290px;font:32px R0,R1;opacity:.8">3D-рендер, кофейня вымышленная</div>`};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});for(const k in T){await p.setContent(`<style>${css}*{margin:0}body{background:transparent;color:#fff3e2;font-family:D0,D1;letter-spacing:-.02em}#a{position:absolute;left:0;width:1080px;top:255px;text-align:center}</style><div id=a>${T[k]}</div>`);await p.evaluate('document.fonts.ready');await p.screenshot({path:`${__dirname}/cache/${k}.png`,omitBackground:true})}await b.close()})();
