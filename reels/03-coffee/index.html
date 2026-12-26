@@ -1,0 +1,17 @@
+<!doctype html><meta charset=utf8>
+<style>
+@import "/node_modules/@fontsource/dela-gothic-one/400.css";
+@import "/node_modules/@fontsource/rubik/500.css";
+@import "/node_modules/@fontsource/rubik/700.css";
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;position:relative;font-family:"Dela Gothic One";color:#35120a}
+#bg,#front,canvas{position:absolute;inset:0;width:1080px;height:1920px}
+.t{position:absolute;left:70px;line-height:1.05;letter-spacing:-.02em;white-space:pre}
+.l{position:absolute;font:700 44px/1.1 Rubik;white-space:pre}.l small{display:block;font-weight:500;font-size:36px;margin-top:4px}
+.ln{position:absolute;height:5px;background:#35120a;border-radius:3px;transform-origin:0 50%}
+#paper{position:absolute;left:150px;top:685px;width:780px;height:1010px;background:#fbfbf8;padding:70px 76px;font:500 46px/1 Rubik;color:#8b8b86;box-shadow:0 18px 50px rgba(0,0,0,.13);transform-origin:50% 110%}
+#paper b{display:block;font-weight:700;font-size:54px;color:#6c6c68;margin-bottom:62px}#paper p{margin-bottom:50px;border-bottom:3px dotted #cfcfca;padding-bottom:16px}
+</style>
+<body><div id=bg></div><canvas id=c width=1080 height=1920></canvas><div id=front></div>
+<script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type=module src=scene.js></script>

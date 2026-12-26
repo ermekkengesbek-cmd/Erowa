@@ -10,7 +10,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@fontsource/dela-gothic-one": "^6.0.0",
     "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/rubik": "^6.0.0",
     "@fontsource/sofia-sans-extra-condensed": "^6.0.0",
     "@fontsource/unbounded": "^6.0.0",
     "three": "^0.188.0"
