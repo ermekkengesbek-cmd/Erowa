@@ -62,7 +62,11 @@ if SHOT!='A':
         for r_,z_ in P:
             co+=[(0,0,z_)] if r_<1e-6 else [(r_*math.cos(a*math.tau/128),r_*math.sin(a*math.tau/128),z_) for a in range(128)]
         LO.data.vertices.foreach_set('co',np.array(co,np.float32).ravel());LO.data.update();zn.inputs['From Max'].default_value=L
-        i2=bpy.data.images.load(f"{HERE}/cache/milk/{(f if SHOT=='B' else 84+f):04d}.png");i2.colorspace_settings.name='Non-Color';im.image=i2
+        p2=f"{HERE}/cache/milk/{f:04d}.png"
+        if SHOT=='C': # half-speed swirl: blend neighbouring simulation frames
+            from PIL import Image
+            u=85+f*.42;i0=int(u);q=[np.asarray(Image.open(f"{HERE}/cache/milk/{j:04d}.png")).astype(np.float32) for j in(i0,i0+1)];p2=f"{HERE}/cache/swirl.png";Image.fromarray((q[0]+(q[1]-q[0])*(u-i0)).astype(np.uint16)).save(p2)
+        i2=bpy.data.images.load(p2);i2.colorspace_settings.name='Non-Color';im.image=i2
         if cur[0]:bpy.data.images.remove(cur[0])
         cur[0]=i2
 # ice
