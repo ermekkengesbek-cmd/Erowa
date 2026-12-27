@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Конструктор роликов</title>
+<meta name="claude:search" content="Инструмент для вертикальных рекламных роликов: загружаете фото товара, логотип и текст, выбираете шаблон, цвета, музыку и длину, смотрите анимацию и скачиваете видео 1080×1920. Синяя сцена с предпросмотром и панель настроек. Похож на редактор Reels, сторис и промо-видео.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#11131f,#f4f5ff);--soft:light-dark(#eef0f7,#212436);--dim:light-dark(#565b70,#aab0c8);--stage:light-dark(#2b41ff,#1b2696);--hot:#ffe14d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);min-height:100%}
+#stage{background:var(--stage);color:#fff;padding:20px clamp(16px,3vw,40px);display:flex;flex-direction:column;align-items:center;gap:14px;position:sticky;top:0;height:100vh;height:100dvh}
+h1{font:700 clamp(20px,2.4vw,30px)/1.1 Unbounded,sans-serif;margin:0;align-self:start}
+#view{flex:1;min-height:0;width:100%;position:relative}
+#c{position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;aspect-ratio:9/16;border-radius:20px;display:block;cursor:pointer}
+#bar{display:flex;gap:12px;align-items:center;width:100%;max-width:460px}
+#seek{flex:1;accent-color:var(--hot);height:44px}
+#time{font-variant-numeric:tabular-nums;font-size:14px;width:5.6em;text-align:right}
+#panel{padding:20px clamp(16px,3vw,44px) 40px;max-width:760px;width:100%}
+section{padding:18px 0;border-bottom:1px solid var(--soft)}
+h2{font:500 18px/1.2 Rubik,sans-serif;margin:0 0 12px}
+button,.file{font:500 16px/1.2 Rubik,sans-serif;color:inherit;background:var(--soft);border:0;border-radius:12px;min-height:44px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid var(--stage);outline-offset:2px}
+#stage :focus-visible{outline-color:var(--hot)}
+[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#stage button{background:#fff2;color:#fff;min-width:44px;padding:10px 14px}
+#stage #go{background:var(--hot);color:#11131f;font-weight:700;flex:1}
+label.f{display:block;font-size:14px;color:var(--dim);margin-bottom:10px}
+label.f input,textarea,select{display:block;width:100%;margin-top:4px;font:16px/1.35 Rubik,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:10px;padding:11px 12px;min-height:44px}
+textarea{min-height:170px;resize:vertical;margin:0 0 10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#tpl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#tpl button{flex-direction:column;padding:6px 6px 10px;font-size:14px}
+#tpl canvas{width:100%;aspect-ratio:9/16;border-radius:8px;display:block}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.file{position:relative}
+.drop{display:flex;gap:14px;align-items:center;background:var(--soft);border-radius:14px;padding:12px}
+.drop.over{outline:3px dashed var(--stage)}
+.drop canvas{width:92px;height:92px;border-radius:10px;flex:none;background:repeating-conic-gradient(#c9cdda 0 25%,#fff 0 50%) 0 0/16px 16px}
+.drop .file,.drop button{background:var(--bg)}
+.drop p{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--stage)}
+#tolw{display:flex;gap:12px;align-items:center;font-size:14px;color:var(--dim)}#tol{flex:1;max-width:260px;height:36px;accent-color:var(--stage)}
+.sw{padding:0;width:66px;overflow:hidden;gap:0;border:2px solid transparent}.sw i{flex:1;align-self:stretch;min-height:40px}
+input[type=color]{padding:4px!important;height:44px}
+#msg{min-height:1.4em;font-size:14px;margin:0;text-align:center;max-width:460px}
+progress{width:100%;max-width:460px;height:8px;accent-color:var(--hot)}
+.note{font-size:14px;color:var(--dim);margin:8px 0 0}
+[hidden]{display:none!important}
+@media(max-width:640px){main{display:block}#stage{position:static;height:auto}#view{display:block}#c{position:static;height:auto;width:min(68vw,300px)}#tpl{grid-template-columns:repeat(2,minmax(0,1fr))}#tpl canvas{aspect-ratio:9/12;object-fit:cover}}
+</style></head><body>
+<main>
+<div id="stage">
+ <h1>Конструктор роликов</h1>
+ <div id="view"><canvas id="c" width="1080" height="1920" role="img" aria-label="Предпросмотр ролика"></canvas></div>
+ <div id="bar"><button id="play">Играть</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Перемотка"><span id="time"></span></div>
+ <div id="bar2" class="row" style="width:100%;max-width:460px"><button id="go">Сделать видео</button><button id="cover">Обложка</button><button id="stop" hidden>Отмена</button></div>
+ <progress id="prog" max="1" value="0" hidden></progress>
+ <p id="msg" role="status"></p>
+</div>
+<div id="panel">
+ <section style="padding-top:0"><h2>Начать с примера</h2><div class="row" id="pre"></div><p class="note">Бренды и цены в примерах вымышленные. Замените их своими.</p></section>
+ <section><h2>Товар</h2>
+  <div class="drop" id="drop"><canvas id="pv" width="184" height="184"></canvas><div>
+   <p>Перетащите фото сюда, вставьте из буфера или выберите файл</p>
+   <div class="row"><label class="file">Фото товара<input id="fp" type="file" accept="image/*"></label><label class="file">Логотип<input id="fl" type="file" accept="image/*"></label><button id="nologo" hidden>Убрать логотип</button></div></div></div>
+  <label class="chk"><input id="cut" type="checkbox"> Убрать однотонный фон</label>
+  <div id="tolw"><label for="tol">Сила</label><input id="tol" type="range" min="4" max="120" value="20"></div><p class="note">Если пропали части товара, уменьшите силу. Если остался фон, увеличьте.</p>
+ </section>
+ <section><h2>Шаблон</h2><div id="tpl"></div></section>
+ <section><h2>Текст</h2>
+  <label class="f">Название<input id="name" maxlength="60"></label>
+  <label class="f">Короткая фраза<input id="tagline" maxlength="90"></label>
+  <div class="two"><label class="f">Цена<input id="price" maxlength="16"></label><label class="f">Старая цена<input id="oldPrice" maxlength="16"></label></div>
+  <label class="f">Призыв<input id="cta" maxlength="40"></label></section>
+ <section><h2>Цвета</h2><div class="row" id="pal" style="margin-bottom:12px"></div>
+  <div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f">Фон<input id="c1" type="color"></label><label class="f">Второй<input id="c2" type="color"></label><label class="f">Акцент<input id="c3" type="color"></label></div></section>
+ <section><h2>Длина и музыка</h2><div class="row" id="dur" style="margin-bottom:12px"></div><div class="row" id="mood"></div></section>
+ <section><h2>Подпись к посту</h2><textarea id="cap" aria-label="Подпись к посту"></textarea><button id="copy">Скопировать</button> <button id="recap">Собрать заново из текста</button></section>
+ <div class="row" style="padding-top:18px"><button id="undo" disabled>Отменить изменение</button></div>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js"></script>
+<script src="samples.js"></script><script src="templates.js"></script><script src="sound.js"></script><script src="exporter.js"></script><script src="app.js"></script>
+</body></html>
