@@ -242,7 +242,7 @@
     const types = recorderTypes(!!o.audio);
     const type = types.mp4[0] || types.rest[0] || '';
     const notes = [NOTE_REALTIME];
-    let stream, audioCtx, source, rec, raf = 0, onHide, onAbort;
+    let stream, audioCtx, source, rec, raf = 0, kick = 0, onHide, onAbort;
 
     try {
       draw(ctx, 0);
@@ -260,6 +260,12 @@
         source = audioCtx.createBufferSource();
         source.buffer = o.audio;
         source.connect(dest);
+        // Дорожка должна идти с самого начала: Chrome не запускает запись WebM, пока звука нет.
+        const hum = audioCtx.createOscillator(), mute = audioCtx.createGain();
+        mute.gain.value = 0;
+        hum.connect(mute);
+        mute.connect(dest);
+        hum.start();
         dest.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
       }
 
@@ -269,7 +275,7 @@
       const parts = [];
 
       await new Promise((resolve, reject) => {
-        let base = 0, started = 0, running = false;
+        let base = 0, started = 0, running = false, begun = false;
         const clock = () => base + (running ? (performance.now() - started) / 1000 : 0);
         const tick = () => {
           if (!running) return;
@@ -304,13 +310,27 @@
         rec.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
         rec.onerror = (e) => { running = false; reject(e.error || new Error('Ошибка записи видео')); };
         rec.onstop = resolve;
-        rec.onstart = () => {
+        const begin = () => {
+          if (begun) return;
+          begun = true;
+          clearTimeout(kick);
+          cancelAnimationFrame(raf);
+          if (rec.state !== 'recording') return;
           if (source) source.start();
           started = performance.now(); running = true;
           tick();
           if (document.hidden) onHide();
         };
+        rec.onstart = begin;
         rec.start();
+        kick = setTimeout(begin, 700);   // если событие start не пришло
+        // Chrome начинает WebM с первого нового кадра, поэтому до старта повторяем нулевой.
+        const warm = () => {
+          if (begun || rec.state !== 'recording') return;
+          try { draw(ctx, 0); } catch (e) { reject(e); return; }
+          raf = requestAnimationFrame(warm);
+        };
+        warm();
       });
 
       check(signal);
@@ -326,6 +346,7 @@
       return { blob: new Blob(parts, { type: mime }), ext: isMp4 ? 'mp4' : 'webm', mime, notes };
     } finally {
       cancelAnimationFrame(raf);
+      clearTimeout(kick);
       if (onHide) document.removeEventListener('visibilitychange', onHide);
       if (onAbort && signal) signal.removeEventListener('abort', onAbort);
       if (rec) {
